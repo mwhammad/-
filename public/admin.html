@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم المزود</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
+    .container { max-width: 1050px; margin: auto; }
+    .card { background: #fff; padding: 20px; border-radius: 14px; margin-bottom: 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    h2, h3 { margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+    button { padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-gray { background: #475569; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: right; }
+    .badge { padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .completed { background: #dcfce7; color: #166534; }
+    .rejected { background: #fee2e2; color: #991b1b; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loginCard" class="card" style="max-width:380px; margin: 60px auto;">
+      <h2>دخول لوحة المزود</h2>
+      <label>كلمة سر الإدارة</label>
+      <input type="password" id="tokenInput" placeholder="أدخل كلمة السر (الافتراضية: admin1234)" />
+      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="login()">دخول</button>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+      <div class="top-bar">
+        <h2>لوحة التحكم بالموقع والأرقام</h2>
+        <div>
+          <a href="/" style="margin-left:10px; color:#2563eb; text-decoration:none; font-weight:600;">عرض صفحة العميل</a>
+          <button class="btn-gray" onclick="logout()">خروج</button>
+        </div>
+      </div>
+
+      <!-- 1. التحكم بالدفع -->
+      <div class="card">
+        <h3>1. التحكم بالدفع والإعدادات</h3>
+        <div class="grid">
+          <div>
+            <label>حالة استقبال الدفع</label>
+            <select id="payments_enabled">
+              <option value="1">مفعّل (يستقبل طلبات)</option>
+              <option value="0">موقوف مؤقتاً</option>
+            </select>
+          </div>
+          <div>
+            <label>أقل مبلغ (شيكل)</label>
+            <input type="number" id="min_amount" />
+          </div>
+          <div>
+            <label>أعلى مبلغ (شيكل)</label>
+            <input type="number" id="max_amount" />
+          </div>
+          <div>
+            <label>نسبة العمولة (%)</label>
+            <input type="number" step="0.1" id="fee_percent" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>رسالة التعليمات للعميل</label>
+          <input type="text" id="notice_text" />
+        </div>
+        <button class="btn-green" style="margin-top:12px;" onclick="saveSettings()">حفظ إعدادات الدفع</button>
+      </div>
+
+      <!-- 2. إدارة ورفع أرقام الرصيد -->
+      <div class="card">
+        <h3>2. أرقام الرصيد (إضافة فردية أو رفع قائمة)</h3>
+        <div class="grid">
+          <div>
+            <label>الرقم (هاتف / iBURAQ)</label>
+            <input type="text" id="numPhone" placeholder="059XXXXXXX" />
+          </div>
+          <div>
+            <label>الرصيد المتاح</label>
+            <input type="number" id="numBalance" placeholder="1000" />
+          </div>
+          <div>
+            <label>اسم الحساب</label>
+            <input type="text" id="numLabel" placeholder="حساب رئيسي" />
+          </div>
+          <div>
+            <label>الشبكة</label>
+            <input type="text" id="numNetwork" value="iBURAQ / جوال بي" />
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="addNumber()">إضافة رقم واحد</button>
+
+        <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+        <label>رفع قائمة أرقام دفعة واحدة (كل سطر: <code>رقم,رصيد,اسم_الحساب,الشبكة</code>) أو اختر ملف CSV/TXT</label>
+        <input type="file" accept=".csv,.txt" onchange="readFile(event)" style="margin-bottom:8px;" />
+        <textarea id="bulkText" rows="4" placeholder="0591234567,1500,محفظة 1,جوال بي&#10;0567654321,3000,حساب بنكي,iBURAQ"></textarea>
+        <button class="btn-green" style="margin-top:8px;" onclick="uploadBulk()">رفع القائمة الآن</button>
+
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم</th>
+              <th>الاسم</th>
+              <th>الشبكة</th>
+              <th>الرصيد</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="numbersBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 3. طلبات التحويل -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>3. طلبات التحويل الواردة</h3>
+          <button class="btn-gray" onclick="loadDashboard()">تحديث</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>المرسل</th>
+              <th>جوال بي المستلم</th>
+              <th>المبلغ / الصافي</th>
+              <th>المرجع</th>
+              <th>الحالة</th>
+              <th>تحكم</th>
+            </tr>
+          </thead>
+          <tbody id="transfersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = sessionStorage.getItem('admin_token') || '';
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function api(url, options = {}) {
+      options.headers = { ...(options.headers || {}), 'Content-Type': 'application/json', 'x-admin-token': token };
+      const res = await fetch(url, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'خطأ');
+      return data;
+    }
+
+    async function login() {
+      token = document.getElementById('tokenInput').value.trim();
+      try {
+        await loadDashboard();
+        sessionStorage.setItem('admin_token', token);
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('admin_token');
+      token = '';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('loginCard').style.display = 'block';
+    }
+
+    async function loadDashboard() {
+      const data = await api('/api/admin/dashboard');
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+
+      document.getElementById('payments_enabled').value = data.settings.payments_enabled ? '1' : '0';
+      document.getElementById('min_amount').value = data.settings.min_amount;
+      document.getElementById('max_amount').value = data.settings.max_amount;
+      document.getElementById('fee_percent').value = data.settings.fee_percent;
+      document.getElementById('notice_text').value = data.settings.notice_text;
+
+      const nb = document.getElementById('numbersBody');
+      nb.innerHTML = data.numbers.map((n) => `
+        <tr>
+          <td><strong>${esc(n.phone_number)}</strong></td>
+          <td>${esc(n.label)}</td>
+          <td>${esc(n.network)}</td>
+          <td><input type="number" value="${n.balance}" style="width:90px;" onchange="updateNumber(${n.id}, undefined, this.value)" /></td>
+          <td>${n.is_active ? 'مفعّل' : 'موقوف'}</td>
+          <td>
+            <button class="${n.is_active ? 'btn-gray' : 'btn-green'}" onclick="updateNumber(${n.id}, ${!n.is_active})">${n.is_active ? 'إيقاف' : 'تفعيل'}</button>
+            <button class="btn-red" onclick="deleteNumber(${n.id})">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const tb = document.getElementById('transfersBody');
+      tb.innerHTML = data.transfers.map((t) => `
+        <tr>
+          <td><strong>${esc(t.order_code)}</strong></td>
+          <td>${esc(t.sender_name)}</td>
+          <td>${esc(t.jawwalpay_phone)}</td>
+          <td>${t.amount} / <strong>${t.net_amount} ₪</strong></td>
+          <td>${esc(t.reference_number)}</td>
+          <td><span class="badge ${esc(t.status)}">${t.status === 'pending' ? 'قيد المراجعة' : t.status === 'completed' ? 'مكتمل' : 'مرفوض'}</span></td>
+          <td>
+            <button class="btn-green" onclick="updateTransfer(${t.id}, 'completed')">تم التحويل</button>
+            <button class="btn-red" onclick="updateTransfer(${t.id}, 'rejected')">رفض</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function saveSettings() {
+      await api('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          payments_enabled: document.getElementById('payments_enabled').value === '1',
+          min_amount: document.getElementById('min_amount').value,
+          max_amount: document.getElementById('max_amount').value,
+          fee_percent: document.getElementById('fee_percent').value,
+          notice_text: document.getElementById('notice_text').value
+        })
+      });
+      alert('تم حفظ إعدادات الدفع.');
+      loadDashboard();
+    }
+
+    async function addNumber() {
+      try {
+        await api('/api/admin/numbers', {
+          method: 'POST',
+          body: JSON.stringify({
+            phone_number: document.getElementById('numPhone').value,
+            balance: document.getElementById('numBalance').value,
+            label: document.getElementById('numLabel').value,
+            network: document.getElementById('numNetwork').value
+          })
+        });
+        document.getElementById('numPhone').value = '';
+        document.getElementById('numBalance').value = '';
+        document.getElementById('numLabel').value = '';
+        loadDashboard();
+      } catch (e) { alert(e.message); }
+    }
+
+    function readFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => { document.getElementById('bulkText').value = e.target.result; };
+      reader.readAsText(file);
+    }
+
+    async function uploadBulk() {
+      try {
+        const res = await api('/api/admin/numbers/bulk', {
+          method: 'POST',
+          body: JSON.stringify({ raw_text: document.getElementById('bulkText').value })
+        });
+        alert(res.message);
+        document.getElementById('bulkText').value = '';
+        loadDashboard();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function updateNumber(id, is_active, balance) {
+      await api(`/api/admin/numbers/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_active, balance })
+      });
+      loadDashboard();
+    }
+
+    async function deleteNumber(id) {
+      if (!confirm('حذف هذا الرقم؟')) return;
+      await api(`/api/admin/numbers/${id}`, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function updateTransfer(id, status) {
+      await api(`/api/admin/transfers/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
+      loadDashboard();
+    }
+
+    if (token) loadDashboard().catch(() => logout());
+  </script>
+</body>
+</html>
