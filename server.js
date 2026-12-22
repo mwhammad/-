@@ -3,10 +3,10 @@ const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// غيّر كلمة السر هذه قبل رفع الموقع على الإنترنت
-const ADMIN_TOKEN = 'admin1234';
+// غيّر كلمة السر هذه أو ضعها في متغير بيئة ADMIN_TOKEN على Render
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'admin1234';
 
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -300,7 +300,6 @@ app.patch('/api/admin/transfers/:id', requireAdmin, (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`واجهة العميل: http://localhost:${PORT}`);
-  console.log(`لوحة التحكم (الأدمن): http://localhost:${PORT}/admin.html`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
 });
