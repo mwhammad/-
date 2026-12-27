@@ -1,953 +1,611 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>مبيعاتي | أ. محمد حمد</title>
-<style>
-  :root {
-    --primary: #1e3a8a;
-    --accent: #2563eb;
-    --gold: #d97706;
-    --success: #15803d;
-    --success-bg: #dcfce7;
-    --danger: #b91c1c;
-    --danger-bg: #fee2e2;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #cbd5e1;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f294a" />
+  <title>نظام إدارة المبيعات</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f294a;
+      --primary-light: #1e4273;
+      --accent: #10b981;
+      --gold: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+    }
 
-  /* شاشة البداية الفخمة (Splash Screen - 8 ثواني) */
-  #splashScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 75%, #020617 100%);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-  }
-  #splashScreen.fade-out {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .splash-logo-wrap {
-    width: 145px;
-    height: 145px;
-    border-radius: 28px;
-    padding: 4px;
-    background: linear-gradient(135deg, #fbbf24, #3b82f6, #f59e0b);
-    box-shadow: 0 12px 35px rgba(245, 158, 11, 0.35);
-    margin-bottom: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .splash-logo-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 24px;
-    background: #0f172a;
-  }
-  .splash-welcome {
-    font-size: 1.65rem;
-    font-weight: 800;
-    margin: 0 0 8px;
-    letter-spacing: 0.3px;
-    background: linear-gradient(90deg, #ffffff, #fde68a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .splash-author {
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: #fbbf24;
-    margin: 0 0 24px;
-  }
-  .splash-loader {
-    width: 180px;
-    height: 4px;
-    background: rgba(255,255,255,0.15);
-    border-radius: 99px;
-    overflow: hidden;
-  }
-  .splash-loader-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #fbbf24, #38bdf8);
-    animation: load5s 5s linear forwards;
-  }
-  @keyframes load5s {
-    from { width: 0%; }
-    to { width: 100%; }
-  }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-  /* الهيدر */
-  header {
-    background: linear-gradient(135deg, #0f172a, #1e3a8a);
-    color: #fff;
-    padding: 12px 16px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .header-top h1 { margin: 0; font-size: 1.1rem; }
-  .status-badge {
-    font-size: 0.74rem;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 700;
-  }
-  .status-online { background: #16a34a; color: #fff; }
-  .status-offline { background: #dc2626; color: #fff; }
-  .status-syncing { background: #d97706; color: #fff; }
-  .user-bar {
-    margin-top: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
-    background: rgba(255,255,255,0.1);
-    padding: 6px 10px;
-    border-radius: 8px;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+    /* شاشة البداية 5 ثواني */
+    #splashScreen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #09192f, #163a69);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; text-align: center; padding: 24px; transition: opacity 0.4s ease;
+    }
+    .logo-frame {
+      width: 120px; height: 120px; border-radius: 26px; border: 3px solid var(--gold);
+      background: #fff; padding: 10px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35); margin-bottom: 20px;
+    }
+    .logo-frame img { width: 100%; height: 100%; object-fit: contain; }
+    #splashScreen h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    #splashScreen p { margin: 4px 0; color: #cbd5e1; font-size: 1rem; }
+    .loader-bar {
+      width: 180px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 99px;
+      overflow: hidden; margin-top: 22px;
+    }
+    .loader-fill {
+      height: 100%; width: 0%; background: var(--gold); animation: load5s 5s linear forwards;
+    }
+    @keyframes load5s { to { width: 100%; } }
 
-  .container {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 12px;
-    flex: 1;
-  }
-  .card {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 12px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-    border: 1px solid #e2e8f0;
-  }
+    /* الشريط العلوي */
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .brand img { width: 28px; height: 28px; background: #fff; border-radius: 6px; padding: 2px; }
+    .status-pill {
+      padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      background: var(--accent); color: #fff;
+    }
+    .status-pill.offline { background: var(--gold); color: #1e293b; }
 
-  /* شاشة الدخول */
-  .auth-box { max-width: 400px; margin: 24px auto; }
-  .auth-box h2 { margin-top: 0; color: var(--primary); text-align: center; font-size: 1.25rem; }
-  .form-group { margin-bottom: 10px; }
-  label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-  input, select {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.92rem;
-    background: #fff;
-  }
-  input:focus, select:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
-  }
-  .btn {
-    border: none;
-    border-radius: 8px;
-    padding: 9px 13px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.15s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-  }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-success { background: var(--success); color: #fff; }
-  .btn-danger { background: var(--danger); color: #fff; }
-  .btn-warning { background: var(--gold); color: #fff; }
-  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-  .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
-  .btn-block { width: 100%; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* الحاوية الرئيسية */
+    main { flex: 1; padding: 16px; max-width: 540px; width: 100%; margin: 0 auto; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.06); margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 16px; text-align: center; font-size: 1.25rem; color: var(--primary); }
 
-  /* شريط التنقل بين الصفحات (السابق / التالي) */
-  .page-nav-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: linear-gradient(135deg, #eff6ff, #ffffff);
-    border: 1px solid #bfdbfe;
-  }
-  .page-indicator {
-    text-align: center;
-    flex: 1;
-  }
-  .page-indicator .page-title {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--primary);
-  }
-  .page-indicator .page-sub {
-    font-size: 0.76rem;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .nav-arrow-btn {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-  .nav-arrow-btn:disabled {
-    background: #cbd5e1;
-    color: #64748b;
-    cursor: not-allowed;
-  }
+    .alert-box {
+      padding: 12px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px;
+      display: none; line-height: 1.5;
+    }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 
-  /* ملخص الصفحة الواحدة */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .stat-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px 6px;
-    text-align: center;
-  }
-  .stat-card .title { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-  .stat-card .value { font-size: 1.05rem; font-weight: 800; }
-  .profit-pos { color: var(--success); background: var(--success-bg); border-color: #86efac; }
-  .profit-neg { color: var(--danger); background: var(--danger-bg); border-color: #fca5a5; }
+    /* بطاقة عرض بيانات الحساب بعد الإنشاء */
+    .cred-box {
+      background: #f8fafc; border: 2px dashed var(--primary-light); border-radius: 12px;
+      padding: 14px; margin-bottom: 16px; display: none;
+    }
+    .cred-box h4 { margin: 0 0 8px; color: var(--primary); font-size: 0.95rem; }
+    .cred-row {
+      display: flex; justify-content: space-between; background: #fff;
+      padding: 8px 10px; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border);
+      font-size: 0.9rem; direction: ltr;
+    }
 
-  /* الجدول الواحد المعروض */
-  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; min-width: 580px; background: #fff; }
-  th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
-  th { background: #1e3a8a; color: #fff; font-weight: 600; white-space: nowrap; }
-  tr:nth-child(even) { background: #f8fafc; }
-  .badge-profit { background: var(--success-bg); color: var(--success); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .badge-loss { background: var(--danger-bg); color: var(--danger); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    input, select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; margin-bottom: 14px; background: #f8fafc; outline: none;
+    }
+    input:focus { border-color: var(--primary-light); background: #fff; }
 
-  .admin-banner {
-    background: #eff6ff;
-    border: 1px solid #93c5fd;
-    color: #1e40af;
-    padding: 10px 12px;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    font-size: 0.84rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .alert {
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 0.83rem;
-    margin-bottom: 10px;
-    display: none;
-  }
-  .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
-  .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
-  .hidden { display: none !important; }
-  footer {
-    text-align: center;
-    padding: 12px;
-    background: #0f172a;
-    color: #f8fafc;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-top: auto;
-  }
-</style>
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.98rem;
+      font-weight: 700; cursor: pointer; transition: 0.2s; margin-bottom: 10px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-offline { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.88rem; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; margin: 0; }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; width: auto; margin: 0; }
+
+    /* تنقل الجداول */
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 14px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: center; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+      text-align: center;
+    }
+    .sum-item { background: #f8fafc; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border); }
+    .sum-item span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .sum-item strong { font-size: 0.95rem; color: var(--primary); }
+
+    footer {
+      background: var(--primary); color: #e2e8f0; text-align: center;
+      padding: 12px; font-size: 0.85rem; margin-top: auto;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
 
-<!-- شاشة الواجهة الترحيبية لمدة 5 ثواني -->
-<div id="splashScreen">
-  <div class="splash-logo-wrap">
-    <!-- ضع رابط صورتك أو اسمها (مثلاً logo.png) في خاصية src بالأسفل -->
-    <img id="splashLogo" src="logo.png" alt="شعار التطبيق" onerror="this.style.display='none'; document.getElementById('fallbackIcon').style.display='flex';">
-    <div id="fallbackIcon" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:3.5rem;background:#0f172a;border-radius:24px;">💼</div>
-  </div>
-  <h1 class="splash-welcome">أهلاً وسهلاً بك</h1>
-  <p class="splash-author">إعداد وتصميم أ. محمد حمد</p>
-  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
-</div>
-
-<header>
-  <div class="header-top">
-    <h1>📊 نظام إدارة المبيعات</h1>
-    <span id="connStatus" class="status-badge status-online">متصل</span>
-  </div>
-  <div id="userBar" class="user-bar hidden">
-    <div>
-      👤 <strong id="currentUserEmail"></strong>
-      <span id="roleBadge" style="background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:0.7rem;margin-right:4px;" class="hidden">المدير العام</span>
+  <!-- شاشة البداية (5 ثواني) -->
+  <div id="splashScreen">
+    <div class="logo-frame">
+      <img src="logo.png" alt="شعار التطبيق" onerror="this.style.display='none'" />
     </div>
-    <div class="btn-row">
-      <button class="btn btn-warning btn-sm" onclick="syncPendingData()">🔄 مزامنة (<span id="pendingCount">0</span>)</button>
-      <button class="btn btn-danger btn-sm" onclick="logoutUser()">خروج</button>
-    </div>
-  </div>
-</header>
-
-<div class="container">
-  <div id="alertBox" class="alert"></div>
-
-  <!-- شاشة تسجيل الدخول -->
-  <div id="authSection" class="card auth-box">
-    <h2>تسجيل الدخول / إنشاء حساب</h2>
-    <div class="form-group">
-      <label>الاسم (عند إنشاء حساب جديد)</label>
-      <input type="text" id="authName" placeholder="مثال: أحمد محمود">
-    </div>
-    <div class="form-group">
-      <label>البريد الإلكتروني</label>
-      <input type="email" id="authEmail" placeholder="example@gmail.com">
-    </div>
-    <div class="form-group">
-      <label>كلمة المرور (6 أحرف أو أكثر)</label>
-      <input type="password" id="authPassword" placeholder="••••••">
-    </div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="btn btn-primary btn-block" onclick="loginUser()">دخول</button>
-      <button class="btn btn-outline btn-block" onclick="registerUser()">إنشاء حساب جديد</button>
-    </div>
+    <h1>أهلاً وسهلاً بك</h1>
+    <p>نظام إدارة المبيعات الذكي</p>
+    <p style="color:#f59e0b; font-weight:700; margin-top:8px;">إعداد وتصميم أ. محمد حمد</p>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
   </div>
 
-  <!-- الصفحة الرئيسية للتطبيق -->
-  <div id="appSection" class="hidden">
-
-    <!-- لوحة المدير (تظهر لبريد Mwhammadhamed@gmail.com فقط) -->
-    <div id="adminPanel" class="admin-banner hidden">
-      <div><strong>🛡️ لوحة المدير:</strong> اختر المستخدم</div>
-      <div class="btn-row" style="align-items:center;">
-        <select id="adminUserSelect" onchange="onAdminSelectUser()" style="min-width:190px;">
-          <option value="ALL">جميع المستخدمين</option>
-        </select>
-        <button class="btn btn-primary btn-sm" onclick="fetchAllUsersForAdmin()">تحديث</button>
-      </div>
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="" onerror="this.style.display='none'" />
+      <span>نظام إدارة المبيعات</span>
     </div>
+    <span id="netBadge" class="status-pill">متصل</span>
+  </header>
 
-    <!-- شريط التنقل بين الصفحات (جدول واحد لكل صفحة مع سهم السابق وسهم التالي) -->
-    <div class="card page-nav-card">
-      <button id="prevPageBtn" class="nav-arrow-btn" onclick="changePage(-1)">➡️ السابق</button>
-      <div class="page-indicator">
-        <div class="page-title" id="currentPageTitle">جدول رقم 1</div>
-        <div class="page-sub" id="currentPageSub">صفحة 1 من 1</div>
-      </div>
-      <button id="nextPageBtn" class="nav-arrow-btn" onclick="changePage(1)">التالي ⬅️</button>
-    </div>
+  <main>
+    <!-- شاشة تسجيل الدخول / إنشاء حساب (بدون خانة الاسم) -->
+    <section id="authSection" class="card">
+      <h2>تسجيل الدخول / إنشاء حساب</h2>
 
-    <!-- زر إنشاء جدول جديد في صفحة مستقلة + ملخص الجدول الحالي -->
-    <div class="card">
-      <div class="btn-row" style="justify-content:space-between;align-items:center;">
-        <button id="newTablePageBtn" class="btn btn-primary btn-sm" onclick="createNewTablePage()">➕ إنشاء جدول جديد (صفحة جديدة)</button>
-        <div class="btn-row">
-          <button class="btn btn-sm" style="background:#e2e8f0;" onclick="exportBackup()">⬇️ نسخة احتياطية</button>
-          <label class="btn btn-sm" style="background:#e2e8f0;margin:0;cursor:pointer;">
-            ⬆️ استيراد
-            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
-          </label>
-        </div>
+      <div id="authAlert" class="alert-box alert-error"></div>
+
+      <!-- مربع إظهار البريد وكلمة المرور بعد إنشاء الحساب مباشرة -->
+      <div id="createdCredBox" class="cred-box">
+        <h4>✅ تم إنشاء الحساب بنجاح! احتفظ ببياناتك:</h4>
+        <div class="cred-row"><strong>Email:</strong> <span id="shownEmail"></span></div>
+        <div class="cred-row"><strong>Password:</strong> <span id="shownPass"></span></div>
+        <button type="button" id="continueToAppBtn" class="btn btn-primary" style="margin-top:12px; margin-bottom:0;">
+          المتابعة إلى التطبيق الآن
+        </button>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="title">مبيعات هذا الجدول</div>
-          <div class="value" id="statPageSales">0.00</div>
-        </div>
-        <div class="stat-card">
-          <div class="title">مصروفات هذا الجدول</div>
-          <div class="value" id="statPageExpenses">0.00</div>
-        </div>
-        <div id="statPageNetBox" class="stat-card">
-          <div class="title">صافي الربح / الخسارة</div>
-          <div class="value" id="statPageNet">0.00</div>
-        </div>
-      </div>
-    </div>
+      <form id="authForm">
+        <label for="emailInput">البريد الإلكتروني</label>
+        <input type="email" id="emailInput" placeholder="example@gmail.com" dir="ltr" required />
 
-    <!-- نموذج إضافة عملية بيع للجدول المعروض حالياً -->
-    <div id="entryCard" class="card">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
-        <div class="form-group">
-          <label>اسم الصنف</label>
-          <input type="text" id="itemName" placeholder="المنتج">
+        <label for="passInput">كلمة المرور (6 أحرف أو أكثر)</label>
+        <input type="password" id="passInput" placeholder="••••••" minlength="6" dir="ltr" required />
+
+        <button type="submit" id="loginBtn" class="btn btn-primary">دخول</button>
+        <button type="button" id="registerBtn" class="btn btn-outline">إنشاء حساب جديد</button>
+        <button type="button" id="offlineEnterBtn" class="btn btn-offline">
+          فتح التطبيق بدون إنترنت (وضع أوفلاين محلي)
+        </button>
+      </form>
+    </section>
+
+    <!-- شاشة التطبيق الرئيسية (تعمل أوفلاين وأونلاين) -->
+    <section id="appSection" class="hidden">
+      <div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div id="activeUserLabel" style="font-weight:700; font-size:0.9rem; color:var(--primary);"></div>
+          <small id="syncInfo" style="color:var(--muted); font-size:0.78rem;">محفوظ محلياً على الهاتف</small>
         </div>
-        <div class="form-group">
-          <label>السعر</label>
-          <input type="number" id="itemPrice" step="0.01" placeholder="0.00">
-        </div>
-        <div class="form-group">
-          <label>الكمية</label>
-          <input type="number" id="itemQty" step="1" value="1">
-        </div>
-        <div class="form-group">
-          <label>المصروفات</label>
-          <input type="number" id="itemExpense" step="0.01" value="0">
-        </div>
-        <div class="form-group">
-          <label>التاريخ</label>
-          <input type="date" id="itemDate">
-        </div>
-        <div class="form-group">
-          <label>ملاحظات</label>
-          <input type="text" id="itemNote" placeholder="اختياري">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="syncNowBtn" class="btn btn-outline btn-sm">مزامنة</button>
+          <button type="button" id="logoutBtn" class="btn btn-danger">خروج</button>
         </div>
       </div>
-      <button class="btn btn-success btn-block" onclick="addSaleItem()">➕ إضافة إلى هذا الجدول</button>
-    </div>
 
-    <!-- الجدول الواحد المعروض حالياً -->
-    <div class="card">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th id="thUser" class="hidden">المستخدم</th>
-              <th>الصنف</th>
-              <th>السعر</th>
-              <th>الكمية</th>
-              <th>الإجمالي</th>
-              <th>المصروفات</th>
-              <th>الصافي</th>
-              <th>التاريخ</th>
-              <th>ملاحظات</th>
-              <th id="thAction">حذف</th>
-            </tr>
-          </thead>
-          <tbody id="salesTableBody"></tbody>
-        </table>
+      <!-- التنقل بين الجداول (جدول واحد في الصفحة) -->
+      <div class="nav-bar">
+        <button type="button" id="prevWeekBtn" class="nav-btn">→ السابق</button>
+        <strong id="weekTitle" style="color:var(--primary);">الأسبوع 1</strong>
+        <button type="button" id="nextWeekBtn" class="nav-btn">التالي ←</button>
       </div>
-    </div>
 
-  </div>
-</div>
+      <!-- إدخال عملية بيع -->
+      <div class="card">
+        <label>اسم الصنف / البيان</label>
+        <input type="text" id="itemName" placeholder="مثال: مبيعات اليوم" />
+        <div class="grid-inputs">
+          <div>
+            <label>السعر</label>
+            <input type="number" id="itemPrice" step="0.01" placeholder="0" />
+          </div>
+          <div>
+            <label>الكمية</label>
+            <input type="number" id="itemQty" step="1" value="1" />
+          </div>
+        </div>
+        <label>المصروفات (إن وجدت)</label>
+        <input type="number" id="itemExpense" step="0.01" value="0" />
+        <button type="button" id="addRowBtn" class="btn btn-primary" style="margin-bottom:0;">+ إضافة للجدول</button>
+      </div>
 
-<footer>
-  جميع الحقوق محفوظة لدى أ.محمد حمد
-</footer>
+      <!-- عرض الجدول الحالي -->
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>السعر</th>
+                <th>الكمية</th>
+                <th>المصروف</th>
+                <th>الصافي</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="salesTbody"></tbody>
+          </table>
+        </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import {
-    getAuth,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
-    onAuthStateChanged,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import {
-    getDatabase,
-    ref,
-    set,
-    get
-  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+        <div class="summary-strip">
+          <div class="sum-item"><span>إجمالي المبيعات</span><strong id="sumSales">0</strong></div>
+          <div class="sum-item"><span>المصروفات</span><strong id="sumExp">0</strong></div>
+          <div class="sum-item"><span>صافي الربح</span><strong id="sumNet">0</strong></div>
+        </div>
+      </div>
 
-  // إخفاء شاشة الترحيب تلقائياً بعد 5 ثواني
-  setTimeout(() => {
-    const splash = document.getElementById("splashScreen");
-    if (splash) splash.classList.add("fade-out");
-  }, 5000);
+      <!-- لوحة المدير (تظهر لحسابك الإداري فقط عند توفر الشبكة) -->
+      <div id="adminCard" class="card hidden">
+        <h2>إشراف المدير (جميع المستخدمين)</h2>
+        <div id="adminUsersList" style="font-size:0.88rem; line-height:1.7;"></div>
+      </div>
+    </section>
+  </main>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyA62ioGQDPTs6BMeycwUS_DFMGBQD9j9OU",
-    authDomain: "mobyat-68ddd.firebaseapp.com",
-    databaseURL: "https://mobyat-68ddd-default-rtdb.firebaseio.com/",
-    projectId: "mobyat-68ddd",
-    storageBucket: "mobyat-68ddd.firebasestorage.app",
-    messagingSenderId: "1083520748827",
-    appId: "1:1083520748827:web:72c184fd1a39aa605cd7be",
-    measurementId: "G-NDBPZY5240"
-  };
+  <footer>جميع الحقوق محفوظة لدى أ.محمد حمد</footer>
 
-  const ADMIN_EMAIL = "mwhammadhamed@gmail.com";
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getDatabase, ref, set, get
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
-  let currentUser = null;
-  let isAdmin = false;
-  let currentPageIndex = 1; // يبدأ بعرض جدول واحد فقط (صفحة 1)
-  let userData = { profile: {}, totalWeeks: 1, weeks: {} };
-  let allUsersCache = {};
+    const ADMIN_EMAIL = "mwhammadhamed@gmail.com";
+    const SESSION_KEY = "mobyat_offline_session_v2";
+    const DATA_PREFIX = "mobyat_data_";
+    const DIRTY_PREFIX = "mobyat_dirty_";
 
-  document.getElementById("itemDate").valueAsDate = new Date();
-
-  function showAlert(msg, type = "error") {
-    const box = document.getElementById("alertBox");
-    box.textContent = msg;
-    box.className = "alert " + (type === "success" ? "alert-success" : "alert-error");
-    box.style.display = "block";
-    setTimeout(() => { box.style.display = "none"; }, 4000);
-  }
-
-  function updateOnlineUI() {
-    const el = document.getElementById("connStatus");
-    if (navigator.onLine) {
-      el.textContent = "متصل";
-      el.className = "status-badge status-online";
-      if (currentUser) syncPendingData();
-    } else {
-      el.textContent = "بدون نت (حفظ محلي)";
-      el.className = "status-badge status-offline";
-    }
-  }
-  window.addEventListener("online", updateOnlineUI);
-  window.addEventListener("offline", updateOnlineUI);
-  updateOnlineUI();
-
-  function getLocalKey(uid) { return `mobyat_data_${uid}`; }
-  function getPendingKey(uid) { return `mobyat_pending_${uid}`; }
-
-  function normalizeUserData(rawObj) {
-    const obj = rawObj && typeof rawObj === "object" ? rawObj : {};
-    if (!obj.weeks || typeof obj.weeks !== "object") obj.weeks = {};
-    const existingKeys = Object.keys(obj.weeks)
-      .map(k => parseInt(k.replace("week_", ""), 10))
-      .filter(n => !isNaN(n));
-    const maxKey = existingKeys.length ? Math.max(...existingKeys) : 1;
-    // يبدأ بجدول واحد فقط ما لم يُنشئ المستخدم جداول إضافية
-    obj.totalWeeks = Math.max(1, obj.totalWeeks || 1, maxKey);
-    return obj;
-  }
-
-  function loadLocalData(uid) {
-    const raw = localStorage.getItem(getLocalKey(uid));
-    if (raw) {
-      try {
-        return normalizeUserData(JSON.parse(raw));
-      } catch (e) {}
-    }
-    return { profile: { email: currentUser?.email || "" }, totalWeeks: 1, weeks: {} };
-  }
-
-  function saveLocalData(uid, data) {
-    localStorage.setItem(getLocalKey(uid), JSON.stringify(data));
-  }
-
-  function setPendingFlag(uid, flag) {
-    localStorage.setItem(getPendingKey(uid), flag ? "1" : "0");
-    document.getElementById("pendingCount").textContent = flag ? "1" : "0";
-  }
-
-  function hasPendingFlag(uid) {
-    return localStorage.getItem(getPendingKey(uid)) === "1";
-  }
-
-  window.syncPendingData = async function() {
-    if (!currentUser) return;
-    const uid = currentUser.uid;
-    if (!navigator.onLine) {
-      showAlert("لا يوجد إنترنت؛ بياناتك محفوظة بأمان على جهازك.", "error");
-      return;
-    }
-    const statusEl = document.getElementById("connStatus");
-    statusEl.textContent = "مزامنة...";
-    statusEl.className = "status-badge status-syncing";
-    try {
-      await set(ref(db, `users/${uid}`), userData);
-      setPendingFlag(uid, false);
-      if (isAdmin) await window.fetchAllUsersForAdmin(true);
-      updateOnlineUI();
-      showAlert("تمت المزامنة بنجاح.", "success");
-    } catch (err) {
-      updateOnlineUI();
-      showAlert("تعذرت المزامنة: " + err.message, "error");
-    }
-  };
-
-  window.registerUser = async function() {
-    const name = document.getElementById("authName").value.trim();
-    const email = document.getElementById("authEmail").value.trim();
-    const pass = document.getElementById("authPassword").value;
-    if (!email || pass.length < 6) {
-      showAlert("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.");
-      return;
-    }
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      const initObj = {
-        profile: { name: name || email.split("@")[0], email: email.toLowerCase(), createdAt: Date.now() },
-        totalWeeks: 1,
-        weeks: {}
-      };
-      saveLocalData(cred.user.uid, initObj);
-      await set(ref(db, `users/${cred.user.uid}`), initObj);
-      showAlert("تم إنشاء الحساب بنجاح!", "success");
-    } catch (err) {
-      showAlert("خطأ في إنشاء الحساب: " + err.message);
-    }
-  };
-
-  window.loginUser = async function() {
-    const email = document.getElementById("authEmail").value.trim();
-    const pass = document.getElementById("authPassword").value;
-    if (!email || !pass) {
-      showAlert("أدخل البريد الإلكتروني وكلمة المرور.");
-      return;
-    }
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (err) {
-      showAlert("فشل الدخول: تأكد من البيانات (" + err.code + ")");
-    }
-  };
-
-  window.logoutUser = async function() {
-    await signOut(auth);
-  };
-
-  onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
-    if (!user) {
-      document.getElementById("authSection").classList.remove("hidden");
-      document.getElementById("appSection").classList.add("hidden");
-      document.getElementById("userBar").classList.add("hidden");
-      return;
-    }
-
-    document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("appSection").classList.remove("hidden");
-    document.getElementById("userBar").classList.remove("hidden");
-    document.getElementById("currentUserEmail").textContent = user.email;
-
-    isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
-    document.getElementById("roleBadge").classList.toggle("hidden", !isAdmin);
-    document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
-
-    userData = loadLocalData(user.uid);
-    if (!userData.profile) userData.profile = {};
-    userData.profile.email = user.email.toLowerCase();
-    currentPageIndex = 1;
-    document.getElementById("pendingCount").textContent = hasPendingFlag(user.uid) ? "1" : "0";
-    renderCurrentView();
-
-    if (navigator.onLine) {
-      if (hasPendingFlag(user.uid)) {
-        await window.syncPendingData();
-      } else {
-        try {
-          const snap = await get(ref(db, `users/${user.uid}`));
-          if (snap.exists()) {
-            userData = normalizeUserData(snap.val());
-            saveLocalData(user.uid, userData);
-            renderCurrentView();
-          } else {
-            await set(ref(db, `users/${user.uid}`), userData);
-          }
-        } catch (e) {}
-      }
-      if (isAdmin) await window.fetchAllUsersForAdmin(true);
-    } else if (isAdmin) {
-      const cachedAdmin = localStorage.getItem("mobyat_admin_all_cache");
-      if (cachedAdmin) {
-        allUsersCache = JSON.parse(cachedAdmin);
-        populateAdminDropdown();
-        renderCurrentView();
-      }
-    }
-  });
-
-  window.fetchAllUsersForAdmin = async function(silent = false) {
-    if (!isAdmin) return;
-    if (!navigator.onLine) {
-      if (!silent) showAlert("بدون إنترنت؛ يتم عرض آخر نسخة محفوظة.");
-      return;
-    }
-    try {
-      const snap = await get(ref(db, "users"));
-      allUsersCache = snap.exists() ? snap.val() : {};
-      localStorage.setItem("mobyat_admin_all_cache", JSON.stringify(allUsersCache));
-      populateAdminDropdown();
-      renderCurrentView();
-      if (!silent) showAlert("تم تحديث بيانات المستخدمين.", "success");
-    } catch (err) {
-      if (!silent) showAlert("خطأ: " + err.message);
-    }
-  };
-
-  function populateAdminDropdown() {
-    const sel = document.getElementById("adminUserSelect");
-    const prev = sel.value;
-    sel.innerHTML = `<option value="ALL">جميع المستخدمين</option>`;
-    Object.keys(allUsersCache).forEach(uid => {
-      const u = allUsersCache[uid];
-      const label = (u.profile?.name ? u.profile.name + " - " : "") + (u.profile?.email || uid);
-      const opt = document.createElement("option");
-      opt.value = uid;
-      opt.textContent = label;
-      sel.appendChild(opt);
-    });
-    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-  }
-
-  window.onAdminSelectUser = function() {
-    currentPageIndex = 1;
-    renderCurrentView();
-  };
-
-  function getTotalPagesForView() {
-    const adminTarget = isAdmin ? document.getElementById("adminUserSelect").value : currentUser.uid;
-    if (!isAdmin || adminTarget === currentUser.uid) {
-      return Math.max(1, userData.totalWeeks || 1);
-    }
-    if (adminTarget === "ALL") {
-      let maxP = 1;
-      Object.values(allUsersCache).forEach(u => {
-        const norm = normalizeUserData(u);
-        if (norm.totalWeeks > maxP) maxP = norm.totalWeeks;
-      });
-      return maxP;
-    }
-    const target = allUsersCache[adminTarget];
-    return target ? normalizeUserData(target).totalWeeks : 1;
-  }
-
-  window.changePage = function(step) {
-    const totalPages = getTotalPagesForView();
-    const next = currentPageIndex + step;
-    if (next >= 1 && next <= totalPages) {
-      currentPageIndex = next;
-      renderCurrentView();
-    }
-  };
-
-  window.createNewTablePage = async function() {
-    userData.totalWeeks = (userData.totalWeeks || 1) + 1;
-    currentPageIndex = userData.totalWeeks;
-    saveLocalData(currentUser.uid, userData);
-    renderCurrentView();
-    showAlert(`تم فتح جدول جديد في الصفحة رقم ${currentPageIndex}`, "success");
-    await persistChanges();
-  };
-
-  window.addSaleItem = async function() {
-    const name = document.getElementById("itemName").value.trim();
-    const price = parseFloat(document.getElementById("itemPrice").value) || 0;
-    const qty = parseFloat(document.getElementById("itemQty").value) || 0;
-    const expense = parseFloat(document.getElementById("itemExpense").value) || 0;
-    const date = document.getElementById("itemDate").value;
-    const note = document.getElementById("itemNote").value.trim();
-    const weekKey = `week_${currentPageIndex}`;
-
-    if (!name || price <= 0 || qty <= 0) {
-      showAlert("أدخل اسم الصنف والسعر والكمية بشكل صحيح.");
-      return;
-    }
-
-    const total = +(price * qty).toFixed(2);
-    const net = +(total - expense).toFixed(2);
-    const item = {
-      id: "itm_" + Date.now(),
-      name,
-      price,
-      qty,
-      total,
-      expense,
-      net,
-      date,
-      note
+    // ضع إعدادات مشروعك mobyat-68ddd هنا كما هي في ملفك السابق
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "mobyat-68ddd.firebaseapp.com",
+      databaseURL: "https://mobyat-68ddd-default-rtdb.firebaseio.com",
+      projectId: "mobyat-68ddd",
+      storageBucket: "mobyat-68ddd.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    if (!userData.weeks) userData.weeks = {};
-    if (!Array.isArray(userData.weeks[weekKey])) userData.weeks[weekKey] = [];
-    userData.weeks[weekKey].push(item);
-
-    document.getElementById("itemName").value = "";
-    document.getElementById("itemPrice").value = "";
-    document.getElementById("itemQty").value = "1";
-    document.getElementById("itemExpense").value = "0";
-    document.getElementById("itemNote").value = "";
-
-    saveLocalData(currentUser.uid, userData);
-    renderCurrentView();
-    await persistChanges();
-  };
-
-  window.deleteSaleItem = async function(weekKey, itemId) {
-    if (!confirm("حذف هذا السجل؟")) return;
-    if (userData.weeks && Array.isArray(userData.weeks[weekKey])) {
-      userData.weeks[weekKey] = userData.weeks[weekKey].filter(x => x.id !== itemId);
-      saveLocalData(currentUser.uid, userData);
-      renderCurrentView();
-      await persistChanges();
+    let auth = null, db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getDatabase(app);
+    } catch (e) {
+      console.warn("Firebase init offline fallback:", e);
     }
-  };
 
-  async function persistChanges() {
-    const uid = currentUser.uid;
-    if (navigator.onLine) {
-      try {
-        await set(ref(db, `users/${uid}`), userData);
-        setPendingFlag(uid, false);
-        if (isAdmin) {
-          allUsersCache[uid] = userData;
-          localStorage.setItem("mobyat_admin_all_cache", JSON.stringify(allUsersCache));
-        }
-      } catch (err) {
-        setPendingFlag(uid, true);
+    // إخفاء شاشة البداية بعد 5 ثواني
+    setTimeout(() => {
+      const splash = document.getElementById("splashScreen");
+      splash.style.opacity = "0";
+      setTimeout(() => splash.classList.add("hidden"), 400);
+    }, 5000);
+
+    // تحديث حالة الشبكة والمزامنة التلقائية عند عودة الإنترنت
+    const netBadge = document.getElementById("netBadge");
+    function updateNetworkUI() {
+      if (navigator.onLine) {
+        netBadge.textContent = "متصل";
+        netBadge.classList.remove("offline");
+        syncPendingData();
+      } else {
+        netBadge.textContent = "بدون نت (أوفلاين)";
+        netBadge.classList.add("offline");
       }
-    } else {
-      setPendingFlag(uid, true);
     }
-  }
+    window.addEventListener("online", updateNetworkUI);
+    window.addEventListener("offline", updateNetworkUI);
+    updateNetworkUI();
 
-  window.renderCurrentView = function() {
-    const totalPages = getTotalPagesForView();
-    if (currentPageIndex > totalPages) currentPageIndex = totalPages;
-    if (currentPageIndex < 1) currentPageIndex = 1;
+    // ترجمة أخطاء Firebase للعربية
+    function getArabicAuthError(err) {
+      const code = err?.code || "";
+      const map = {
+        "auth/configuration-not-found": "خدمة تسجيل الدخول غير مفعّلة بعد في Firebase. فعّل Email/Password من لوحة Firebase أو استخدم الدخول أوفلاين بالأسفل.",
+        "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+        "auth/user-not-found": "لا يوجد حساب مسجّل بهذا البريد الإلكتروني.",
+        "auth/wrong-password": "كلمة المرور غير صحيحة.",
+        "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+        "auth/email-already-in-use": "هذا البريد مسجّل مسبقاً، اضغط على زر (دخول).",
+        "auth/weak-password": "كلمة المرور يجب أن تكون 6 أحرف أو أكثر.",
+        "auth/network-request-failed": "لا يوجد اتصال بالإنترنت حالياً. يمكنك الضغط على (فتح التطبيق بدون إنترنت).",
+        "auth/too-many-requests": "محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة."
+      };
+      return map[code] || ("تعذّرت العملية: " + (err?.message || "خطأ غير معروف"));
+    }
 
-    const weekKey = `week_${currentPageIndex}`;
-    const adminTarget = isAdmin ? document.getElementById("adminUserSelect").value : currentUser.uid;
-    const viewingSelf = !isAdmin || adminTarget === currentUser.uid;
+    const authAlert = document.getElementById("authAlert");
+    const createdCredBox = document.getElementById("createdCredBox");
+    function showAuthError(msg) {
+      authAlert.textContent = msg;
+      authAlert.style.display = "block";
+    }
+    function hideAuthError() {
+      authAlert.style.display = "none";
+    }
 
-    // تحديث شريط التنقل والسهمين
-    document.getElementById("currentPageTitle").textContent = `جدول رقم ${currentPageIndex}`;
-    document.getElementById("currentPageSub").textContent = `صفحة ${currentPageIndex} من ${totalPages}`;
-    document.getElementById("prevPageBtn").disabled = (currentPageIndex <= 1);
-    document.getElementById("nextPageBtn").disabled = (currentPageIndex >= totalPages);
+    // حالة الجلسة والبيانات
+    let currentSession = null; // { uid, email, isOfflineLocal }
+    let currentWeek = 1;
+    let userData = { weeks: { week_1: [] } };
 
-    document.getElementById("entryCard").classList.toggle("hidden", !viewingSelf);
-    document.getElementById("newTablePageBtn").classList.toggle("hidden", !viewingSelf);
-    document.getElementById("thUser").classList.toggle("hidden", adminTarget !== "ALL");
-    document.getElementById("thAction").classList.toggle("hidden", !viewingSelf);
+    function getLocalData(uid) {
+      try {
+        const raw = localStorage.getItem(DATA_PREFIX + uid);
+        return raw ? JSON.parse(raw) : { weeks: { week_1: [] } };
+      } catch {
+        return { weeks: { week_1: [] } };
+      }
+    }
 
-    let rows = [];
-    if (isAdmin && adminTarget === "ALL") {
-      Object.keys(allUsersCache).forEach(uid => {
-        const u = allUsersCache[uid] || {};
-        const uLabel = u.profile?.name || u.profile?.email || uid.slice(0, 6);
-        const wItems = (u.weeks && Array.isArray(u.weeks[weekKey])) ? u.weeks[weekKey] : [];
-        wItems.forEach(it => rows.push({ ...it, _userLabel: uLabel }));
+    function saveLocalData(uid, data, markDirty = true) {
+      localStorage.setItem(DATA_PREFIX + uid, JSON.stringify(data));
+      if (markDirty) localStorage.setItem(DIRTY_PREFIX + uid, "1");
+    }
+
+    function openAppForSession(session, delayScreen = false) {
+      currentSession = session;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      userData = getLocalData(session.uid);
+      if (!userData.weeks) userData.weeks = { week_1: [] };
+
+      document.getElementById("activeUserLabel").textContent = session.email;
+      if (!delayScreen) {
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("appSection").classList.remove("hidden");
+      }
+
+      renderTable();
+      if (navigator.onLine && !session.isOfflineLocal) {
+        syncPendingData();
+        if (session.email.toLowerCase() === ADMIN_EMAIL) loadAdminOverview();
+      }
+    }
+
+    // 1) أولوية الفتح الفوري بدون نت من الجلسة المحفوظة
+    const savedSessionRaw = localStorage.getItem(SESSION_KEY);
+    if (savedSessionRaw) {
+      try {
+        openAppForSession(JSON.parse(savedSessionRaw));
+      } catch {}
+    }
+
+    // مزامنة حالة Firebase عند توفر الشبكة
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (user && createdCredBox.style.display !== "block") {
+          openAppForSession({ uid: user.uid, email: user.email, isOfflineLocal: false });
+        }
       });
-    } else {
-      const targetObj = viewingSelf ? userData : (allUsersCache[adminTarget] || { weeks: {} });
-      const wItems = (targetObj.weeks && Array.isArray(targetObj.weeks[weekKey])) ? targetObj.weeks[weekKey] : [];
-      rows = wItems.map(it => ({ ...it }));
     }
 
-    let pageSales = 0, pageExpenses = 0, pageNet = 0;
-    const tbody = document.getElementById("salesTableBody");
-    tbody.innerHTML = "";
+    // زر تسجيل الدخول
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAuthError();
+      createdCredBox.style.display = "none";
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passInput").value;
 
-    if (rows.length === 0) {
-      const colSpan = (adminTarget === "ALL" ? 10 : 9) + (viewingSelf ? 1 : 0);
-      tbody.innerHTML = `<tr><td colspan="${colSpan}" style="color:var(--muted);padding:18px;">هذا الجدول فارغ حالياً — أضف أول صنف من الأعلى.</td></tr>`;
-    } else {
-      rows.forEach((item, idx) => {
-        const total = Number(item.total) || (Number(item.price) * Number(item.qty));
-        const exp = Number(item.expense) || 0;
-        const net = item.net !== undefined ? Number(item.net) : (total - exp);
-        pageSales += total;
-        pageExpenses += exp;
-        pageNet += net;
+      if (!navigator.onLine) {
+        showAuthError("أنت غير متصل بالإنترنت. اضغط على زر (فتح التطبيق بدون إنترنت) بالأسفل.");
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        openAppForSession({ uid: cred.user.uid, email: cred.user.email, isOfflineLocal: false });
+      } catch (err) {
+        showAuthError(getArabicAuthError(err));
+      }
+    });
+
+    // زر إنشاء حساب جديد (يظهر البريد وكلمة المرور بعد الإنشاء)
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      hideAuthError();
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passInput").value;
+
+      if (!email || pass.length < 6) {
+        showAuthError("أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 6 أحرف على الأقل.");
+        return;
+      }
+      if (!navigator.onLine) {
+        showAuthError("إنشاء حساب سحابي لأول مرة يتطلب إنترنت. يمكنك العمل الآن عبر (فتح التطبيق بدون إنترنت).");
+        return;
+      }
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        document.getElementById("shownEmail").textContent = email;
+        document.getElementById("shownPass").textContent = pass;
+        createdCredBox.style.display = "block";
+        openAppForSession({ uid: cred.user.uid, email: cred.user.email, isOfflineLocal: false }, true);
+      } catch (err) {
+        showAuthError(getArabicAuthError(err));
+      }
+    });
+
+    document.getElementById("continueToAppBtn").addEventListener("click", () => {
+      createdCredBox.style.display = "none";
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+    });
+
+    // زر الدخول بدون إنترنت
+    document.getElementById("offlineEnterBtn").addEventListener("click", () => {
+      hideAuthError();
+      const typedEmail = document.getElementById("emailInput").value.trim() || "مستخدم محلي (أوفلاين)";
+      const localUid = "offline_" + btoa(unescape(encodeURIComponent(typedEmail))).replace(/[^a-zA-Z0-9]/g, "").slice(0, 16);
+      openAppForSession({ uid: localUid, email: typedEmail, isOfflineLocal: true });
+    });
+
+    // تسجيل الخروج
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      localStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      if (auth && navigator.onLine) {
+        try { await signOut(auth); } catch {}
+      }
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("adminCard").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+    });
+
+    // إدارة الجداول (جدول واحد بالصفحة + أسهم)
+    function weekKey() { return "week_" + currentWeek; }
+
+    function renderTable() {
+      const key = weekKey();
+      if (!Array.isArray(userData.weeks[key])) userData.weeks[key] = [];
+      const rows = userData.weeks[key];
+
+      document.getElementById("weekTitle").textContent = "جدول الأسبوع " + currentWeek;
+      document.getElementById("prevWeekBtn").disabled = currentWeek <= 1;
+
+      const tbody = document.getElementById("salesTbody");
+      tbody.innerHTML = "";
+      let totalSales = 0, totalExp = 0;
+
+      rows.forEach((r, idx) => {
+        const s = +(Number(r.price) * Number(r.qty)).toFixed(2);
+        const e = +Number(r.expense || 0).toFixed(2);
+        const net = +(s - e).toFixed(2);
+        totalSales += s;
+        totalExp += e;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${idx + 1}</td>
-          ${adminTarget === "ALL" ? `<td><strong>${escapeHtml(item._userLabel || "")}</strong></td>` : ""}
-          <td>${escapeHtml(item.name)}</td>
-          <td>${Number(item.price).toFixed(2)}</td>
-          <td>${item.qty}</td>
-          <td>${total.toFixed(2)}</td>
-          <td>${exp.toFixed(2)}</td>
-          <td><span class="${net >= 0 ? 'badge-profit' : 'badge-loss'}">${net.toFixed(2)}</span></td>
-          <td>${escapeHtml(item.date || "-")}</td>
-          <td>${escapeHtml(item.note || "-")}</td>
-          ${viewingSelf ? `<td><button class="btn btn-danger btn-sm" onclick="deleteSaleItem('${weekKey}','${item.id}')">حذف</button></td>` : ""}
+          <td>${r.name}</td>
+          <td>${r.price}</td>
+          <td>${r.qty}</td>
+          <td>${e}</td>
+          <td><strong>${net}</strong></td>
+          <td><button class="btn btn-danger" data-idx="${idx}">×</button></td>
         `;
+        tr.querySelector("button").onclick = () => {
+          userData.weeks[key].splice(idx, 1);
+          persistAndSync();
+          renderTable();
+        };
         tbody.appendChild(tr);
       });
+
+      document.getElementById("sumSales").textContent = totalSales.toFixed(2);
+      document.getElementById("sumExp").textContent = totalExp.toFixed(2);
+      document.getElementById("sumNet").textContent = (totalSales - totalExp).toFixed(2);
     }
 
-    document.getElementById("statPageSales").textContent = pageSales.toFixed(2);
-    document.getElementById("statPageExpenses").textContent = pageExpenses.toFixed(2);
-    document.getElementById("statPageNet").textContent = pageNet.toFixed(2);
-    document.getElementById("statPageNetBox").className = "stat-card " + (pageNet >= 0 ? "profit-pos" : "profit-neg");
-  };
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
-  }
-
-  window.exportBackup = function() {
-    const blob = new Blob([JSON.stringify(userData, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `mobyat_backup_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-  };
-
-  window.importBackup = async function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      try {
-        const imported = normalizeUserData(JSON.parse(ev.target.result));
-        userData.weeks = imported.weeks;
-        userData.totalWeeks = imported.totalWeeks;
-        currentPageIndex = 1;
-        saveLocalData(currentUser.uid, userData);
-        renderCurrentView();
-        await persistChanges();
-        showAlert("تم استيراد النسخة بنجاح.", "success");
-      } catch (err) {
-        showAlert("ملف غير صالح: " + err.message);
-      }
+    document.getElementById("prevWeekBtn").onclick = () => {
+      if (currentWeek > 1) { currentWeek--; renderTable(); }
     };
-    reader.readAsText(file);
-  };
-</script>
+    document.getElementById("nextWeekBtn").onclick = () => {
+      currentWeek++; renderTable();
+    };
+
+    document.getElementById("addRowBtn").onclick = () => {
+      const name = document.getElementById("itemName").value.trim() || "صنف";
+      const price = parseFloat(document.getElementById("itemPrice").value) || 0;
+      const qty = parseFloat(document.getElementById("itemQty").value) || 1;
+      const expense = parseFloat(document.getElementById("itemExpense").value) || 0;
+
+      const key = weekKey();
+      if (!Array.isArray(userData.weeks[key])) userData.weeks[key] = [];
+      userData.weeks[key].push({ id: Date.now(), name, price, qty, expense });
+
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemPrice").value = "";
+      document.getElementById("itemQty").value = "1";
+      document.getElementById("itemExpense").value = "0";
+
+      persistAndSync();
+      renderTable();
+    };
+
+    function persistAndSync() {
+      if (!currentSession) return;
+      saveLocalData(currentSession.uid, userData, true);
+      document.getElementById("syncInfo").textContent = "تم الحفظ محلياً ✓";
+      if (navigator.onLine && !currentSession.isOfflineLocal) syncPendingData();
+    }
+
+    async function syncPendingData() {
+      if (!currentSession || currentSession.isOfflineLocal || !db || !navigator.onLine) return;
+      const syncInfo = document.getElementById("syncInfo");
+      try {
+        const isDirty = localStorage.getItem(DIRTY_PREFIX + currentSession.uid) === "1";
+        if (isDirty) {
+          await set(ref(db, `users/${currentSession.uid}`), {
+            email: currentSession.email,
+            updatedAt: Date.now(),
+            weeks: userData.weeks
+          });
+          localStorage.removeItem(DIRTY_PREFIX + currentSession.uid);
+          syncInfo.textContent = "متزامن مع السحابة ✓";
+        } else {
+          const snap = await get(ref(db, `users/${currentSession.uid}/weeks`));
+          if (snap.exists()) {
+            userData.weeks = snap.val();
+            saveLocalData(currentSession.uid, userData, false);
+            renderTable();
+          }
+          syncInfo.textContent = "متزامن مع السحابة ✓";
+        }
+      } catch {
+        syncInfo.textContent = "محفوظ محلياً (بانتظار الشبكة)";
+      }
+    }
+
+    document.getElementById("syncNowBtn").onclick = () => syncPendingData();
+
+    async function loadAdminOverview() {
+      if (!db || !navigator.onLine) return;
+      try {
+        const snap = await get(ref(db, "users"));
+        if (!snap.exists()) return;
+        const users = snap.val();
+        const box = document.getElementById("adminUsersList");
+        box.innerHTML = "";
+        Object.entries(users).forEach(([uid, u]) => {
+          const div = document.createElement("div");
+          div.style.padding = "8px 0";
+          div.style.borderBottom = "1px solid #e2e8f0";
+          div.textContent = `المستخدم: ${u.email || uid} — عدد الجداول: ${Object.keys(u.weeks || {}).length}`;
+          box.appendChild(div);
+        });
+        document.getElementById("adminCard").classList.remove("hidden");
+      } catch {}
+    }
+
+    // تسجيل Service Worker لفتح ملفات التطبيق حتى بدون إنترنت
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
 </body>
 </html>
